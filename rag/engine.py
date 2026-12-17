@@ -72,8 +72,26 @@ def build_messages(question: str, history: list[dict] | None = None) -> list[dic
     return messages
 
 
-async def run_agent(question: str, history: list[dict] | None = None) -> dict:
-    """执行一轮对话。永远返回 {"answer": ...}，不向上抛异常。"""
+def _extract_tools(messages) -> list[str]:
+    """从 agent 返回的 messages 里抽出本轮调用过的工具名（按顺序）。"""
+    names: list[str] = []
+    for m in messages or []:
+        calls = getattr(m, "tool_calls", None)
+        if calls is None and isinstance(m, dict):
+            calls = m.get("tool_calls")
+        for tc in calls or []:
+            name = tc.get("name") if isinstance(tc, dict) else getattr(tc, "name", None)
+            if name:
+                names.append(name)
+    return names
+
+
+async def run_agent(question: str, history: list[dict] | None = None, with_trace: bool = False) -> dict:
+    """执行一轮对话。永远返回 {"answer": ...}，不向上抛异常。
+
+    with_trace=True 时额外返回 tools / steps，供评测脚本统计工具调用是否正确；
+    默认关闭，保证 /chat 的响应结构和以前一致。
+    """
     try:
         response = await agent.ainvoke(
             {"messages": build_messages(question, history)},
@@ -81,15 +99,20 @@ async def run_agent(question: str, history: list[dict] | None = None) -> dict:
         )
     except Exception:
         logger.exception("agent 调用失败: question=%s", question[:100])
-        return {"answer": FALLBACK_ANSWER, "error": True}
+        return {"answer": FALLBACK_ANSWER, "error": True, "tools": []}
 
     try:
-        answer = response["messages"][-1].content or ""
+        messages = response["messages"]
+        answer = messages[-1].content or ""
     except Exception:
         logger.exception("解析 agent 输出失败")
-        return {"answer": FALLBACK_ANSWER, "error": True}
+        return {"answer": FALLBACK_ANSWER, "error": True, "tools": []}
 
     if not answer.strip():
-        return {"answer": FALLBACK_ANSWER, "error": True}
+        return {"answer": FALLBACK_ANSWER, "error": True, "tools": _extract_tools(messages)}
 
-    return {"answer": answer}
+    result = {"answer": answer}
+    if with_trace:
+        result["tools"] = _extract_tools(messages)
+        result["steps"] = len(messages)
+    return result
