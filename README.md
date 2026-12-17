@@ -155,11 +155,11 @@ streamlit run demo/app.py
 | `POST`   | `/chat`          | AI 智能导购对话接口（支持多轮 `history`） |
 | `GET`    | `/products`      | 获取商品列表 (支持分类过滤和 limit) |
 | `POST`   | `/products`      | 创建新商品                    |
-| `GET`    | `/products/{id}` | 获取单个商品详情              |
-| `DELETE` | `/products/{id}` | 删除商品                      |
+| `GET`    | `/products/{product_id}` | 获取单个商品详情     |
+| `DELETE` | `/products/{product_id}` | 删除商品             |
 | `POST`   | `/reviews`       | 为商品添加评价                |
 | `GET`    | `/reviews/{product_id}` | 获取某商品的全部评价   |
-| `DELETE` | `/reviews/{id}`  | 删除评价                      |
+| `DELETE` | `/reviews/{review_id}` | 删除评价                 |
 
 `/chat` 请求示例（`history` 传当前问题之前的多轮对话）：
 
