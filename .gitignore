@@ -5,4 +5,7 @@ __pycache__/
 .env
 shopping.db
 shopping_chroma_db/
-__pycache__/
+__pycache__/.pytest_cache/
+pytest-cache-files-*/
+.pip_tmp/
+.uv_cache/
