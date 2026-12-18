@@ -29,3 +29,6 @@ markdown
 
 # HTTP 客户端（测试用）
 httpx
+
+# 测试框架（python -m pytest -q tests/）
+pytest
