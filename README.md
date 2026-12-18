@@ -153,6 +153,16 @@ streamlit run demo/app.py
 
 👉 访问智能导购对话界面: `http://localhost:8501`
 
+### 5. 测试与评测
+
+```bash
+# 离线单元测试（不调模型、不联网，10 个用例，秒级）
+python -m pytest -q tests/
+
+# Agent 评测（真实调用模型，30 条用例，2–4 分钟，生成 docs/eval-report.md）
+python scripts/run_eval.py
+```
+
 ---
 
 ## 📄 核心接口 (API Endpoints)
